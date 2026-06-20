@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+/* =============================================
+   CSS CUSTOM PROPERTIES — LIGHT / DARK THEME
+   ============================================= */
+:root {
+  /* Light mode */
+  --bg-base:        #f8fafc;
+  --bg-card:        #ffffff;
+  --bg-nav:         rgba(255,255,255,0.95);
+  --bg-muted:       #f1f5f9;
+  --bg-input:       #ffffff;
+  --border:         #e2e8f0;
+  --border-hover:   #10b981;
+
+  --text-primary:   #0f172a;
+  --text-secondary: #475569;
+  --text-muted:     #94a3b8;
+  --text-inverse:   #ffffff;
+
+  --accent:         #10b981;
+  --accent-hover:   #059669;
+  --accent-subtle:  rgba(16,185,129,0.1);
+  --accent-border:  rgba(16,185,129,0.3);
+
+  --shadow-card:    0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-nav:     0 1px 0 var(--border);
+}
+
+.dark {
+  --bg-base:        #020617;
+  --bg-card:        #0f172a;
+  --bg-nav:         rgba(2,6,23,0.95);
+  --bg-muted:       #1e293b;
+  --bg-input:       #1e293b;
+  --border:         #1e293b;
+  --border-hover:   #10b981;
+
+  --text-primary:   #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted:     #64748b;
+  --text-inverse:   #020617;
+
+  --accent:         #10b981;
+  --accent-hover:   #34d399;
+  --accent-subtle:  rgba(16,185,129,0.1);
+  --accent-border:  rgba(16,185,129,0.25);
+
+  --shadow-card:    0 1px 3px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.3);
+  --shadow-nav:     0 1px 0 var(--border);
+}
+
+/* =============================================
+   BASE RESET
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* =============================================
+   THEME-AWARE UTILITY CLASSES
+   ============================================= */
+.bg-themed-base    { background-color: var(--bg-base); }
+.bg-themed-card    { background-color: var(--bg-card); }
+.bg-themed-nav     { background-color: var(--bg-nav); }
+.bg-themed-muted   { background-color: var(--bg-muted); }
+.bg-themed-input   { background-color: var(--bg-input); }
+.border-themed     { border-color: var(--border); }
+.text-primary      { color: var(--text-primary); }
+.text-secondary    { color: var(--text-secondary); }
+.text-muted-t      { color: var(--text-muted); }
+.text-accent       { color: var(--accent); }
+.shadow-card       { box-shadow: var(--shadow-card); }
+
+/* =============================================
+   CARD COMPONENT
+   ============================================= */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card:hover {
+  border-color: var(--accent-border);
+  box-shadow: 0 8px 24px rgba(16,185,129,0.08);
+}
+
+/* =============================================
+   NAVBAR
+   ============================================= */
+.navbar {
+  background-color: var(--bg-nav);
+  border-bottom: var(--shadow-nav);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* =============================================
+   INPUTS
+   ============================================= */
+.input-themed {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  width: 100%;
+  transition: border-color 0.15s ease;
+  outline: none;
+}
+.input-themed::placeholder { color: var(--text-muted); }
+.input-themed:focus { border-color: var(--accent); }
+
+/* =============================================
+   BUTTONS
+   ============================================= */
+.btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.btn-primary:hover { background-color: var(--accent-hover); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+/* =============================================
+   BADGE / PILL
+   ============================================= */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  border: 1px solid;
+  letter-spacing: 0.01em;
+}
+
+/* =============================================
+   SKELETON LOADER
+   ============================================= */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-muted) 25%, var(--border) 50%, var(--bg-muted) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 0.5rem;
+}
+
+/* =============================================
+   LINE CLAMP UTILITIES
+   ============================================= */
+.line-clamp-1 { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; }
+.line-clamp-2 { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.line-clamp-3 { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+
+/* =============================================
+   PROSE (BLOG CONTENT)
+   ============================================= */
+.prose-finance {
+  color: var(--text-secondary);
+  line-height: 1.85;
+  font-size: 1.0625rem;
+}
+.prose-finance h1,
+.prose-finance h2,
+.prose-finance h3,
+.prose-finance h4 {
+  color: var(--text-primary);
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+}
+.prose-finance h1 { font-size: 2rem; }
+.prose-finance h2 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+.prose-finance h3 { font-size: 1.25rem; }
+.prose-finance p  { margin-bottom: 1.25rem; }
+.prose-finance a  { color: var(--accent); text-decoration: underline; }
+.prose-finance a:hover { color: var(--accent-hover); }
+.prose-finance ul,
+.prose-finance ol { margin: 1rem 0 1rem 1.5rem; }
+.prose-finance ul { list-style-type: disc; }
+.prose-finance ol { list-style-type: decimal; }
+.prose-finance li { margin-bottom: 0.4rem; }
+.prose-finance blockquote {
+  border-left: 4px solid var(--accent);
+  padding: 0.75rem 1.25rem;
+  background: var(--bg-muted);
+  border-radius: 0 8px 8px 0;
+  margin: 1.5rem 0;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.prose-finance code {
+  background: var(--bg-muted);
+  color: var(--accent);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+.prose-finance pre {
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+.prose-finance pre code { background: none; color: var(--text-primary); padding: 0; }
+.prose-finance img { border-radius: 10px; margin: 1.5rem auto; max-width: 100%; display: block; }
+.prose-finance hr  { border-color: var(--border); margin: 2rem 0; }
+.prose-finance strong { color: var(--text-primary); }
+.prose-finance table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; overflow-x: auto; display: block; }
+.prose-finance th  { background: var(--bg-muted); color: var(--text-primary); padding: 0.75rem 1rem; text-align: left; font-weight: 600; }
+.prose-finance td  { border: 1px solid var(--border); padding: 0.65rem 1rem; color: var(--text-secondary); }
+.prose-finance tr:nth-child(even) td { background: var(--bg-base); }
+
+/* =============================================
+   MOBILE TOUCH IMPROVEMENTS
+   ============================================= */
+a, button { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+
+/* Prevent horizontal overflow on mobile */
+.overflow-x-safe { overflow-x: hidden; max-width: 100vw; }
+
+/* Larger tap targets on mobile */
+@media (max-width: 640px) {
+  .nav-link { min-height: 44px; display: flex; align-items: center; }
+  .mobile-pad { padding-left: 1rem; padding-right: 1rem; }
+}
+
+/* =============================================
+   THEME TOGGLE ANIMATION
+   ============================================= */
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: scale(1.05);
+}
+
+/* =============================================
+   PAGE TRANSITIONS
+   ============================================= */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fadeUp 0.35s ease both; }
