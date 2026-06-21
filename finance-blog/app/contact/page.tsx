@@ -35,7 +35,7 @@ export default function ContactPage() {
         <div className="space-y-5">
           <h2 className="text-lg font-bold text-primary">Contact Info</h2>
           {[
-            { icon: Mail,   label: 'Email',    value: 'hello@financeinsight.com' },
+            { icon: Mail,   label: 'Email',    value: 'hello@growmoneyguide.com' },
             { icon: Phone,  label: 'Phone',    value: '+1 (555) 000-0000' },
             { icon: MapPin, label: 'Location', value: 'Remote — Worldwide' },
           ].map(({ icon: Icon, label, value }) => (

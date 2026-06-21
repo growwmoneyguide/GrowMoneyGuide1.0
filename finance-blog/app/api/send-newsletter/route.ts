@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendNewsletterEmail } from '@/lib/mailer'
 import { isAdminAuthenticated } from '@/lib/auth'
 
@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     const { postId } = await req.json()
 
     // Get post details
-    const { data: post, error: postError } = await supabaseAdmin
+    const { data: post, error: postError } = await getSupabaseAdmin()
       .from('posts')
       .select('*')
       .eq('id', postId)
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Get all active subscribers
-    const { data: subscribers, error: subError } = await supabaseAdmin
+    const { data: subscribers, error: subError } = await getSupabaseAdmin()
       .from('subscribers')
       .select('email, name')
       .eq('active', true)

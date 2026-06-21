@@ -283,6 +283,14 @@ button { touch-action: manipulation; }
 /* =============================================
    THEME TOGGLE ANIMATION
    ============================================= */
+.icon-btn {
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.icon-btn:hover {
+  background: var(--accent-subtle);
+}
+
 .theme-toggle {
   width: 44px;
   height: 44px;

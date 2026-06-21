@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
 import { Post } from '@/types'
 import { format } from 'date-fns'
 import { Calendar, Clock, Tag, ArrowLeft } from 'lucide-react'
@@ -22,12 +22,12 @@ const CATEGORY_COLORS: Record<string, { text: string; bg: string; border: string
 }
 
 async function getPost(slug: string): Promise<Post | null> {
-  const { data } = await supabase.from('posts').select('*').eq('slug', slug).eq('published', true).single()
+  const { data } = await getSupabase().from('posts').select('*').eq('slug', slug).eq('published', true).single()
   return data
 }
 
 async function getRelated(category: string, currentSlug: string): Promise<Post[]> {
-  const { data } = await supabase
+  const { data } = await getSupabase()
     .from('posts')
     .select('id,title,slug,cover_image,created_at,category,views,excerpt,content,tags,published,updated_at')
     .eq('published', true).eq('category', category).neq('slug', currentSlug).limit(3)

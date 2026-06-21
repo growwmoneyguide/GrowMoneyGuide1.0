@@ -6,12 +6,12 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 
 export const metadata: Metadata = {
   title: {
-    default: 'FinanceInsight — Smart Money, Smarter Decisions',
-    template: '%s | FinanceInsight',
+    default: 'GrowMoneyGuide — Smart Money, Smarter Decisions',
+    template: '%s | GrowMoneyGuide',
   },
   description: 'In-depth analysis on stock markets, personal finance, crypto, and the economy.',
   keywords: ['finance', 'stock market', 'investing', 'crypto', 'personal finance'],
-  openGraph: { siteName: 'FinanceInsight', type: 'website' },
+  openGraph: { siteName: 'GrowMoneyGuide', type: 'website' },
 }
 
 // Inline script prevents flash-of-wrong-theme before React hydrates

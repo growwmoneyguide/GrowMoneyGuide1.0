@@ -79,7 +79,7 @@ export default function SubscriptionPage() {
           {/* Testimonial */}
           <div className="card p-5 mt-6">
             <p className="text-secondary text-sm italic leading-relaxed">
-              "FinanceInsight helped me understand the stock market from scratch. The newsletter is the first thing I read every morning."
+              "GrowMoneyGuide helped me understand the stock market from scratch. The newsletter is the first thing I read every morning."
             </p>
             <p className="text-accent text-sm font-semibold mt-3">— Priya S., subscriber since 2024</p>
           </div>

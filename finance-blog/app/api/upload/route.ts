@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin } from '@/lib/supabase'
 import { isAdminAuthenticated } from '@/lib/auth'
 
 export async function POST(req: NextRequest) {
@@ -27,13 +27,13 @@ export async function POST(req: NextRequest) {
     const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
 
     const buffer = await file.arrayBuffer()
-    const { error } = await supabaseAdmin.storage
+    const { error } = await getSupabaseAdmin().storage
       .from('blog-images')
       .upload(filename, Buffer.from(buffer), { contentType: file.type })
 
     if (error) throw error
 
-    const { data: { publicUrl } } = supabaseAdmin.storage
+    const { data: { publicUrl } } = getSupabaseAdmin().storage
       .from('blog-images')
       .getPublicUrl(filename)
 

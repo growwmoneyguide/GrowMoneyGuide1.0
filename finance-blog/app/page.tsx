@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, TrendingUp, BookOpen, Bell, Shield, BarChart2, Coins, Home, Landmark } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
 import { Post } from '@/types'
 import BlogCard from '@/components/BlogCard'
 import NewsletterSignup from '@/components/NewsletterSignup'
@@ -9,7 +9,7 @@ import NewsletterSignup from '@/components/NewsletterSignup'
 export const revalidate = 60
 
 async function getFeaturedPosts(): Promise<Post[]> {
-  const { data } = await supabase
+  const { data } = await getSupabase()
     .from('posts')
     .select('id,title,slug,excerpt,cover_image,category,views,created_at,updated_at,content,tags,published')
     .eq('published', true)
@@ -108,7 +108,7 @@ export default async function HomePage() {
       {/* ── WHY US ── */}
       <section className="py-16 sm:py-20 mb-16 sm:mb-20 border-y" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-primary text-center mb-10 sm:mb-12">Why FinanceInsight?</h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-primary text-center mb-10 sm:mb-12">Why GrowMoneyGuide?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
             {[
               { icon: BookOpen, title: 'In-depth Research', desc: 'Every article is thoroughly researched with data-driven analysis you can trust.' },

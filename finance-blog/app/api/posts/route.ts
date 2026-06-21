@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin, supabase } from '@/lib/supabase'
+import { getSupabaseAdmin, getSupabase } from '@/lib/supabase'
 import { isAdminAuthenticated } from '@/lib/auth'
+import { stripDangerousHtml } from '@/lib/contentSchema'
 
 // GET: list posts (public gets published only, admin gets all)
 export async function GET(req: NextRequest) {
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1')
   const offset = (page - 1) * limit
 
-  let query = (admin ? supabaseAdmin : supabase)
+  let query = (admin ? getSupabaseAdmin() : getSupabase())
     .from('posts')
     .select('id,title,slug,excerpt,cover_image,category,tags,published,views,created_at,updated_at', { count: 'exact' })
     .order('created_at', { ascending: false })
@@ -42,9 +43,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Title, slug, and content are required' }, { status: 400 })
     }
 
-    const { data, error } = await supabaseAdmin
+    // Security-only pass — strips <script>, <style>, on*= handlers, and javascript:
+    // URIs, but otherwise leaves the admin's HTML untouched (the full strict schema
+    // sanitizer runs at document-import time in /api/parse-document instead, since
+    // applying it here would also reformat hand-written HTML admins intentionally use).
+    const safeContent = stripDangerousHtml(content)
+
+    const { data, error } = await getSupabaseAdmin()
       .from('posts')
-      .insert({ title, slug, excerpt, content, cover_image, category, tags, published: published ?? false })
+      .insert({ title, slug, excerpt, content: safeContent, cover_image, category, tags, published: published ?? false })
       .select()
       .single()
 

@@ -12,7 +12,7 @@ export default function Footer() {
               <span className="bg-emerald-500 rounded-lg p-1.5">
                 <TrendingUp className="h-5 w-5 text-white" />
               </span>
-              Finance<span className="text-accent">Insight</span>
+              Grow<span className="text-accent">MoneyGuide</span>
             </Link>
             <p className="text-secondary text-sm leading-relaxed max-w-xs mt-2">
               In-depth analysis on stock markets, personal finance, crypto, and the economy — helping you make smarter money decisions.
@@ -59,7 +59,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
-          <p className="text-muted-t text-xs">© {new Date().getFullYear()} FinanceInsight. All rights reserved.</p>
+          <p className="text-muted-t text-xs">© {new Date().getFullYear()} GrowMoneyGuide. All rights reserved.</p>
           <p className="text-muted-t text-xs">Not financial advice. For educational purposes only.</p>
         </div>
       </div>

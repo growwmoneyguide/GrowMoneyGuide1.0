@@ -90,7 +90,7 @@ function Link_Logo() {
       <span className="bg-emerald-500 rounded-lg p-2 flex items-center">
         <TrendingUp className="h-5 w-5 text-white" />
       </span>
-      Finance<span className="text-accent">Insight</span>
+      Grow<span className="text-accent">MoneyGuide</span>
     </div>
   )
 }

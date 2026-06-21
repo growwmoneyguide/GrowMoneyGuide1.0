@@ -2,7 +2,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { Save, Eye, EyeOff, Image as ImageIcon, X, Send, ArrowLeft, Tag, Plus, TrendingUp } from 'lucide-react'
+import { Save, Eye, EyeOff, Image as ImageIcon, X, Send, ArrowLeft, Tag, Plus, TrendingUp, FileUp, AlertTriangle } from 'lucide-react'
 import { Post } from '@/types'
 
 const CATEGORIES = ['Stock Market', 'Personal Finance', 'Crypto', 'Investing', 'Economy', 'Real Estate', 'Taxation', 'General']
@@ -16,6 +16,7 @@ interface Props { post?: Post; mode: 'new' | 'edit' }
 export default function PostEditor({ post, mode }: Props) {
   const router = useRouter()
   const fileRef = useRef<HTMLInputElement>(null)
+  const docFileRef = useRef<HTMLInputElement>(null)
   const contentRef = useRef<HTMLTextAreaElement>(null)
 
   const [form, setForm] = useState({
@@ -30,6 +31,8 @@ export default function PostEditor({ post, mode }: Props) {
   })
   const [tagInput, setTagInput]   = useState('')
   const [uploading, setUploading] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const [importWarning, setImportWarning] = useState('')
   const [saving, setSaving]       = useState(false)
   const [preview, setPreview]     = useState(false)
   const [error, setError]         = useState('')
@@ -66,6 +69,35 @@ export default function PostEditor({ post, mode }: Props) {
     } else {
       setForm(f => ({ ...f, content: f.content + tag }))
     }
+  }
+
+  // Imports a .docx, .pdf, or .txt file as the post's content. The server-side
+  // /api/parse-document route converts whichever format was uploaded into HTML
+  // that's already been run through the schema sanitizer (lib/contentSchema.ts),
+  // so it's guaranteed to only contain tags the site's stylesheet supports —
+  // the design can't break regardless of how messy the source document was.
+  const handleDocumentImport = async (file: File) => {
+    setImporting(true)
+    setError('')
+    setImportWarning('')
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const res = await fetch('/api/parse-document', { method: 'POST', body: fd })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Import failed')
+
+      // Replace content if empty, otherwise append at cursor / end — avoids
+      // silently destroying anything already written.
+      setForm(f => ({
+        ...f,
+        content: f.content.trim() ? `${f.content}\n\n${data.html}` : data.html,
+      }))
+      if (data.warning) setImportWarning(data.warning)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to import document')
+    }
+    setImporting(false)
   }
 
   const addTag = () => {
@@ -185,7 +217,23 @@ export default function PostEditor({ post, mode }: Props) {
                   <ImageIcon className="h-3.5 w-3.5" />
                   {uploading ? 'Uploading…' : 'Insert Image'}
                 </button>
+                <span className="text-muted-t" style={{ opacity: 0.4 }}>|</span>
+                <input type="file" accept=".docx,.pdf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain"
+                  ref={docFileRef} className="hidden"
+                  onChange={e => { if (e.target.files?.[0]) handleDocumentImport(e.target.files[0]); if (docFileRef.current) docFileRef.current.value = '' }} />
+                <button onClick={() => docFileRef.current?.click()} disabled={importing}
+                  className="flex items-center gap-1 text-xs text-muted-t hover:text-accent transition-colors disabled:opacity-50">
+                  <FileUp className="h-3.5 w-3.5" />
+                  {importing ? 'Importing…' : 'Import Word / PDF / Text'}
+                </button>
               </div>
+
+              {importWarning && (
+                <div className="px-3 sm:px-4 py-2 text-xs flex items-start gap-2" style={{ background: 'var(--accent-subtle)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: '#fb923c' }} />
+                  {importWarning}
+                </div>
+              )}
 
               {preview ? (
                 <div className="prose-finance p-4 sm:p-6 min-h-96"

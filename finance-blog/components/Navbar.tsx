@@ -26,7 +26,7 @@ export default function Navbar() {
             <span className="bg-emerald-500 rounded-lg p-1.5 flex items-center justify-center">
               <TrendingUp className="h-5 w-5 text-white" />
             </span>
-            <span>Finance<span className="text-accent">Insight</span></span>
+            <span>Grow<span className="text-accent">MoneyGuide</span></span>
           </Link>
 
           {/* Desktop nav */}

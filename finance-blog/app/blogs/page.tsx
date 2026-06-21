@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
 import { Post } from '@/types'
 import BlogCard from '@/components/BlogCard'
 import { Search, BookOpen } from 'lucide-react'
@@ -8,7 +8,7 @@ export const revalidate = 30
 const CATEGORIES = ['All', 'Stock Market', 'Personal Finance', 'Crypto', 'Investing', 'Economy', 'Real Estate', 'Taxation', 'General']
 
 async function getPosts(category?: string, search?: string): Promise<{ posts: Post[]; total: number }> {
-  let query = supabase
+  let query = getSupabase()
     .from('posts')
     .select('id,title,slug,excerpt,cover_image,category,views,created_at,updated_at,content,tags,published', { count: 'exact' })
     .eq('published', true)

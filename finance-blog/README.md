@@ -1,4 +1,4 @@
-# FinanceInsight — Finance Blog Platform
+# GrowMoneyGuide — Finance Blog Platform
 
 A full-stack finance blogging website built with **Next.js 14**, **Supabase**, and **Nodemailer**. Fully free to run.
 
@@ -59,7 +59,7 @@ Copy .env.example to .env.local and fill in all values:
   ADMIN_PASSWORD=your-strong-password
   ADMIN_SECRET=some-random-32-char-string-here
   NEXT_PUBLIC_SITE_URL=https://your-domain.vercel.app
-  NEXT_PUBLIC_SITE_NAME=FinanceInsight
+  NEXT_PUBLIC_SITE_NAME=GrowMoneyGuide
 
 ### 4. Run Locally
 
@@ -86,12 +86,24 @@ Set NEXT_PUBLIC_SITE_URL to your actual Vercel domain after first deploy.
 
 1. Go to /admin and log in
 2. Click New Post
-3. Write title, excerpt, and content (HTML supported)
+3. Write title, excerpt, and content (HTML supported), or import a document — see below
 4. Upload cover image or paste a URL
 5. Insert inline images with the Insert Image button
 6. Set category and tags
 7. Click Publish to make it live
 8. On the dashboard, click the send (paper plane) icon to email all subscribers
+
+### Importing from Word, PDF, or plain text
+
+Click **Import Word / PDF / Text** in the content editor toolbar to upload a `.docx`, `.pdf`, or `.txt` file. The file's content is converted to HTML and inserted into the editor automatically:
+
+- **.docx** — headings, bold/italic, bullet lists, and paragraph structure are preserved (via the `mammoth` library).
+- **.pdf** — text is extracted and wrapped into paragraphs. PDFs don't have reliable structural markup to recover headings/formatting from, so you may want to add `<h2>` tags etc. manually afterward.
+- **.txt** — each blank-line-separated block becomes a paragraph; single line breaks within a block become `<br/>`.
+
+Every imported file is passed through a strict schema sanitizer (`lib/contentSchema.ts`) before it reaches the editor. Only tags the site's stylesheet (`.prose-finance` in `app/globals.css`) actually has rules for are kept — headings, paragraphs, lists, bold/italic, links, images, blockquotes, and tables. Anything else (inline styles, `<div>`/`<span>` wrappers, fonts, colors that Word loves to inject) is stripped or unwrapped, so a messy source document can never break your site's design. Script tags, event handler attributes, and `javascript:` links are removed outright as a security measure.
+
+Manually-typed HTML in the editor is **not** forced through this strict allowlist — only a lighter security pass (strips `<script>`, `on*=` handlers, `javascript:` URIs) runs on every save, since power users intentionally write custom HTML and a strict allowlist there would unexpectedly reformat it. The strict schema only applies at the document-import boundary.
 
 ---
 
@@ -140,3 +152,43 @@ Set NEXT_PUBLIC_SITE_URL to your actual Vercel domain after first deploy.
 - Colors: uses Tailwind emerald + slate palette
 - Categories: edit CATEGORIES array in app/blogs/page.tsx and components/PostEditor.tsx
 - Footer links: edit components/Footer.tsx
+
+---
+
+## Troubleshooting: Emails not sending
+
+1. **Test your config directly.** Log into /admin, then visit `/api/test-email` in your browser. It sends a test email to your own GMAIL_USER and tells you exactly what's wrong if it fails (missing env var, bad App Password, etc).
+2. **Check Vercel env vars are actually set.** Vercel → your project → Settings → Environment Variables → confirm GMAIL_USER and GMAIL_APP_PASSWORD are both present, with no extra spaces. If you just added them, redeploy from the Deployments tab.
+3. **App Password must have no spaces.** Google shows it as `abcd efgh ijkl mnop` — remove the spaces before pasting: `abcdefghijklmnop`.
+4. **2-Factor Authentication must be ON** for the Gmail account, or App Passwords won't exist/work at all.
+5. **Check Vercel function logs.** Vercel → your project → Logs (or Deployments → click a deployment → Functions) → look for `[subscribe] Welcome email failed to send:` — the actual error from Gmail will be printed there.
+
+## Viewing subscriber emails
+
+Go to `/admin/subscribers` (also linked from the Dashboard top bar) to see every subscriber, their status (active/unsubscribed), and signup date. Click **Export CSV** to download the full list as a spreadsheet.
+
+---
+
+## Why emails land in spam (and what's already fixed vs. what you can do)
+
+**Already fixed in code** (current files include this automatically):
+- `List-Unsubscribe` header — the single biggest spam-score factor for bulk mail. Gmail/Outlook show a native "Unsubscribe" button next to your sender name, which providers treat as a strong signal of a legitimate, well-behaved mailing list.
+- Plain-text fallback alongside the HTML version — HTML-only emails are a classic spam signal.
+- `Reply-To` header set to your real Gmail address — makes it look less like a no-reply blast.
+
+**Structural limitation — Gmail SMTP itself:**
+Sending bulk/templated email through a personal Gmail account (`smtp.gmail.com`) is inherently more likely to be flagged than using a dedicated transactional email service, because:
+- Gmail has no SPF/DKIM/DMARC record pointing at your blog's domain — it's authenticated as "a personal Gmail account," not "GrowMoneyGuide.com officially sends mail."
+- Personal Gmail accounts have low sending reputation for anything that looks like a newsletter.
+- Google actively rate-limits and flags personal accounts that send templated HTML to multiple recipients in a short time.
+
+**What actually fixes this long-term (free options):**
+1. **Brevo (formerly Sendinblue)** — free tier includes 300 emails/day and proper SPF/DKIM setup for your own domain. Swap `GMAIL_USER`/`GMAIL_APP_PASSWORD` for Brevo SMTP credentials — `lib/mailer.ts` works with any SMTP provider, just change the `service: 'gmail'` line to `host`/`port` for Brevo.
+2. **Resend** — free tier (100 emails/day), built specifically for transactional/newsletter email, very high deliverability out of the box.
+3. **Verify your domain** with whichever provider you pick (adds SPF + DKIM DNS records) — this is what actually tells Gmail/Outlook "this domain is allowed to send this mail," and is the #1 factor in inbox vs. spam placement.
+
+**What you can do right now without changing providers:**
+- Ask your first few subscribers to manually mark one email as "Not Spam" — this trains Gmail's filter for your sending address.
+- Avoid spam-trigger words in subject lines (FREE, GUARANTEED, $$$, ALL CAPS).
+- Keep sending volume low and steady rather than blasting many emails at once.
+

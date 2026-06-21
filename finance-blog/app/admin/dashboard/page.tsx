@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { isAdminAuthenticated } from '@/lib/auth'
-import { supabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin } from '@/lib/supabase'
 import { Post } from '@/types'
 import { format } from 'date-fns'
 import { PlusCircle, Eye, Users, BookOpen, Edit, TrendingUp, CheckCircle, Clock } from 'lucide-react'
@@ -9,10 +9,10 @@ import AdminActions from './AdminActions'
 
 async function getStats() {
   const [{ count: totalPosts }, { count: published }, { count: subscribers }, posts] = await Promise.all([
-    supabaseAdmin.from('posts').select('*', { count: 'exact', head: true }),
-    supabaseAdmin.from('posts').select('*', { count: 'exact', head: true }).eq('published', true),
-    supabaseAdmin.from('subscribers').select('*', { count: 'exact', head: true }).eq('active', true),
-    supabaseAdmin.from('posts').select('id,title,slug,category,published,views,created_at').order('created_at', { ascending: false }).limit(50),
+    getSupabaseAdmin().from('posts').select('*', { count: 'exact', head: true }),
+    getSupabaseAdmin().from('posts').select('*', { count: 'exact', head: true }).eq('published', true),
+    getSupabaseAdmin().from('subscribers').select('*', { count: 'exact', head: true }).eq('active', true),
+    getSupabaseAdmin().from('posts').select('id,title,slug,category,published,views,created_at').order('created_at', { ascending: false }).limit(50),
   ])
   const totalViews = (posts.data || []).reduce((s: number, p: { views?: number }) => s + (p.views || 0), 0)
   return { totalPosts: totalPosts || 0, published: published || 0, subscribers: subscribers || 0, totalViews, posts: (posts.data || []) as unknown as Post[] }
@@ -46,6 +46,10 @@ export default async function DashboardPage() {
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/" target="_blank" className="text-secondary hover:text-primary text-sm transition-colors hidden sm:inline">View Site ↗</Link>
+            <Link href="/admin/subscribers" className="btn-outline text-sm" style={{ padding: '0.5rem 0.875rem', borderRadius: '0.5rem', minHeight: '36px' }}>
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Subscribers</span>
+            </Link>
             <Link href="/admin/new-post" className="btn-primary text-sm" style={{ padding: '0.5rem 0.875rem', borderRadius: '0.5rem', minHeight: '36px' }}>
               <PlusCircle className="h-4 w-4" />
               <span className="hidden sm:inline">New Post</span>
@@ -119,10 +123,7 @@ export default async function DashboardPage() {
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-1">
                             <Link href={`/admin/edit/${post.id}`}
-                              className="p-2 rounded-lg transition-colors text-muted-t hover:text-accent"
-                              style={{ background: 'transparent' }}
-                              onMouseEnter={e => (e.currentTarget.style.background = 'var(--accent-subtle)')}
-                              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+                              className="icon-btn p-2 rounded-lg text-muted-t hover:text-accent">
                               <Edit className="h-4 w-4" />
                             </Link>
                             {post.published && <AdminActions action="send-newsletter" postId={post.id} postTitle={post.title} />}

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin } from '@/lib/supabase'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
 
-  const { data: post } = await supabaseAdmin
+  const { data: post } = await getSupabaseAdmin()
     .from('posts')
     .select('id, views')
     .eq('slug', slug)
@@ -12,7 +12,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
   if (!post) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  await supabaseAdmin
+  await getSupabaseAdmin()
     .from('posts')
     .update({ views: (post.views || 0) + 1 })
     .eq('slug', slug)

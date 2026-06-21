@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin } from '@/lib/supabase'
 import { transporter } from '@/lib/mailer'
 
 export async function POST(req: NextRequest) {
@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Name, email, and message are required' }, { status: 400 })
     }
 
-    const { error } = await supabaseAdmin.from('contacts').insert({ name, email, subject, message })
+    const { error } = await getSupabaseAdmin().from('contacts').insert({ name, email, subject, message })
     if (error) throw error
 
     // Notify admin via email
